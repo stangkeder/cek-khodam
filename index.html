@@ -102,7 +102,7 @@ function tampil(nama,tgl){
  </div>${shareBtn('Khodam '+nama+' adalah '+k[1]+' '+k[0]+' level '+lvl+'/100! Cek khodammu juga yuk')}`;
 }
 function premium(teks){return `<div style="margin-top:16px"><p class="blur">${teks} Ini bagian lengkapnya yang masih terkunci buat kamu.</p><button class="gold" onclick="buka(this)">🔓 Buka Hasil Lengkap • 5 ⭐</button></div>`}
-function buka(btn){alert('Contoh pembayaran Telegram Stars: 5 ⭐\nNanti di Telegram beneran popup bayar resminya yang nongol.');let p=btn.parentElement.querySelector('p');p.classList.remove('blur');btn.textContent='✅ Hasil Lengkap Terbuka';btn.disabled=true}
+function buka(btn){let link='https://t.me/$0UwPH_VdkVWrBgAABB_WkGDwBz0';function sukses(){let p=btn.parentElement.querySelector('.blur');if(p)p.classList.remove('blur');btn.textContent='✅ Hasil Lengkap Terbuka';btn.disabled=true}if(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.openInvoice){Telegram.WebApp.openInvoice(link,function(status){if(status==='paid')sukses()})}else{window.open(link,'_blank')}}
 function shareBtn(teks){return `<button class="ghost" onclick="bagikan('${teks.replace(/'/g,"")}')">📤 Bagikan Hasil</button><button class="ghost" onclick="document.getElementById('hasil').innerHTML='';window.scrollTo(0,0)">🔁 Cek Lagi</button>`}
 function bagikan(teks){if(navigator.share){navigator.share({text:teks})}else{navigator.clipboard.writeText(teks);let t=document.getElementById('toast');t.style.display='block';setTimeout(()=>t.style.display='none',1600)}}
 try{if(window.Telegram&&Telegram.WebApp){Telegram.WebApp.ready();Telegram.WebApp.expand();let u=Telegram.WebApp.initDataUnsafe.user;if(u&&u.first_name)document.getElementById('nama').value=u.first_name}}catch(e){}

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Cek Khodam</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box;font-family:system-ui,Arial,sans-serif}
+body{margin:0;background:#120826;color:#fff;display:flex;justify-content:center}
+.app{width:100%;max-width:430px;min-height:100vh;padding:20px 18px 90px;background:radial-gradient(circle at top,#4c1d95,#120826 60%)}
+h1{text-align:center;margin:10px 0 2px;font-size:34px}
+.sub{text-align:center;color:#d8b4fe;margin-bottom:18px}
+.card{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:20px;padding:18px;margin-bottom:16px}
+label{display:block;margin:12px 0 6px;color:#e9d5ff;font-weight:600}
+input,select{width:100%;padding:14px;border-radius:14px;border:0;font-size:16px}
+button{width:100%;padding:16px;border:0;border-radius:16px;font-size:17px;font-weight:800;cursor:pointer}
+.main{background:linear-gradient(90deg,#ec4899,#8b5cf6);color:#fff;margin-top:18px}
+.gold{background:linear-gradient(90deg,#f59e0b,#facc15);color:#451a03;margin-top:12px}
+.ghost{background:rgba(255,255,255,.12);color:#fff;margin-top:10px}
+.tabs{display:flex;gap:8px}.tabs button{padding:11px 4px;font-size:14px;background:rgba(255,255,255,.12);color:#fff}
+.tabs button.on{background:linear-gradient(90deg,#ec4899,#8b5cf6)}
+.emoji{font-size:92px;text-align:center;line-height:1.15}
+.center{text-align:center}.muted{color:#d8b4fe}
+.bar{height:14px;background:rgba(255,255,255,.15);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#ec4899,#facc15)}
+.row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.1)}
+.blur{filter:blur(6px);user-select:none}
+.hidden{display:none}
+.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;display:flex;background:#1e103d;padding:10px}
+.nav button{background:none;color:#fff;font-size:13px;padding:8px 2px}
+.toast{position:fixed;bottom:84px;left:50%;transform:translateX(-50%);background:#fff;color:#111;padding:10px 16px;border-radius:99px;display:none;font-weight:700}
+</style></head><body><div class="app">
+<h1>🔮 Cek Khodam</h1><div class="sub">Hiburan aja ya, jangan dianggap serius</div>
+<div class="tabs">
+<button id="t-khodam" class="on" onclick="mode('khodam')">🔮 Khodam</button>
+<button id="t-jodoh" onclick="mode('jodoh')">💘 Jodoh</button>
+<button id="t-ramalan" onclick="mode('ramalan')">🌙 Ramalan</button>
+</div>
+<div class="card">
+<label>Nama panggilan</label><input id="nama" placeholder="Nama kamu">
+<div id="pasanganWrap" class="hidden"><label>Nama pasangan</label><input id="pasangan" placeholder="Nama dia"></div>
+<label>Tanggal lahir</label><input id="tgl" type="date">
+<button class="main" onclick="cek()">✨ CEK SEKARANG</button>
+<div class="center muted" style="margin-top:12px">👁 <span id="count">12.483</span> orang sudah cek hari ini</div>
+</div>
+<div id="hasil"></div>
+</div>
+<div class="nav"><button onclick="mode('khodam')">🔮<br>Khodam</button><button onclick="mode('jodoh')">💘<br>Jodoh</button><button onclick="mode('ramalan')">🌙<br>Ramalan</button><button onclick="profil()">👤<br>Profil</button></div>
+<div class="toast" id="toast">Tersalin</div>
+<script>
+let cur='khodam';
+const K=[
+['🐯','Macan Putih','Penjaga Berani','Berani, setia, kalau sudah sayang susah lepas','Tatapan tajam','Gampang lapar tengah malam'],
+['🐉','Naga Emas','Pembawa Rezeki','Ambisius, suka yang mewah, rezekinya muter terus','Hoki uang','Boros kalau lagi senang'],
+['🐱','Kucing Oren','Raja Santai','Santai tapi hokinya nggak masuk akal','Tidur di mana aja','Mager tingkat dewa'],
+['🐓','Ayam Jago','Pembangunan Pagi','Rajin, suaranya paling keras di tongkrongan','Semangat pagi','Nggak bisa diam'],
+['🐢','Kura-kura Sakti','Sabar Berumur Panjang','Pelan tapi pasti, sekali jalan nggak berhenti','Sabar','Suka menunda'],
+['🦉','Burung Hantu','Penjaga Malam','Pintar, begadang, tahu banyak rahasia','Intuisi tajam','Siang ngantuk'],
+['🐍','Ular Pelangi','Licin Berwarna','Misterius, pesonanya kuat','Pesona','Susah ditebak'],
+['🐐','Kambing Gunung','Pendaki Nekat','Nekat, suka tantangan','Panjat masalah','Keras kepala'],
+['🐠','Ikan Koi','Pembawa Hoki','Tenang, rezeki ngalir kayak air','Hoki','Gampang baper'],
+['🐜','Semut Merah','Kecil-kecil Galak','Rajin nabung, kompak sama teman','Kerja keras','Gampang emosi'],
+['🦇','Kelelawar Malam','Anak Malam','Aktif malam, idenya muncul tengah malam','Kreativitas','Jadwal tidur berantakan'],
+['🐘','Gajah Mini','Kuat tapi Imut','Kuat, ingatannya tajam, hatinya lembut','Ingatan','Susah lupa mantan'],
+['🦌','Rusa Emas','Lembut Berkelas','Elegan, disukai banyak orang','Pesona alami','Pemalu'],
+['🐸','Kodok Hujan','Pembawa Kabar Baik','Ceria, rezeki datang habis hujan','Hoki hujan','Berisik kalau senang'],
+['🐝','Lebah Madu','Pekerja Manis','Rajin, manis omongannya','Rezeki manis','Sibuk terus'],
+['🐺','Serigala Bulan','Pemimpin Sunyi','Mandiri, setia sama kelompoknya','Kepemimpinan','Suka menyendiri']];
+function seed(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return Math.abs(h)}
+function pick(s,n){return seed(s)%n}
+function mode(m){cur=m;['khodam','jodoh','ramalan'].forEach(x=>document.getElementById('t-'+x).classList.toggle('on',x===m));document.getElementById('pasanganWrap').classList.toggle('hidden',m!=='jodoh');document.getElementById('hasil').innerHTML=''}
+function profil(){let u=window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initDataUnsafe&&Telegram.WebApp.initDataUnsafe.user;alert(u?('Halo '+u.first_name+'! Profil kamu aman di Telegram.'):'Halo! Buka dari bot Telegram biar nama kamu keisi sendiri.')}
+function cek(){
+ let nama=document.getElementById('nama').value.trim(),tgl=document.getElementById('tgl').value;
+ if(!nama||!tgl){alert('Isi nama sama tanggal lahir dulu ya');return}
+ let box=document.getElementById('hasil');box.innerHTML='<div class="card center"><div class="emoji">🔮</div><p id="load">Membaca aura...</p></div>';
+ let msgs=['Membaca aura...','Memanggil penjaga...','Hampir ketemu...'],i=0;
+ let iv=setInterval(()=>{i++;let e=document.getElementById('load');if(e)e.textContent=msgs[Math.min(i,2)]},500);
+ setTimeout(()=>{clearInterval(iv);tampil(nama,tgl)},1600);
+}
+function tampil(nama,tgl){
+ let s=(nama+tgl).toLowerCase(),k=K[pick(s,K.length)],lvl=55+pick(s+'lvl',46),hoki=1+pick(s+'hoki',99);
+ let box=document.getElementById('hasil');
+ if(cur==='jodoh'){
+  let p=document.getElementById('pasangan').value.trim();if(!p){alert('Isi nama pasangan dulu ya');box.innerHTML='';return}
+  let persen=45+pick((nama+p).toLowerCase(),56);
+  box.innerHTML=`<div class="card center"><div class="emoji">💘</div><h2>${nama} ❤️ ${p}</h2><h1>${persen}%</h1><div class="bar"><i style="width:${persen}%"></i></div><p>${persen>80?'Cocok banget, tinggal berani ngomongnya aja.':persen>65?'Cocok, sering bercanda, kadang salah paham dikit.':'Bisa cocok kalau dua-duanya mau ngalah.'}</p>${premium('Alasan lengkap kenapa kalian cocok, yang bikin sering berantem, cara biar langgeng, bulan baik buat kalian.')}</div>${shareBtn(nama+' ❤️ '+p+' kecocokannya '+persen+'% di Cek Khodam!')}`;
+  return;
+ }
+ if(cur==='ramalan'){
+  let minggu=new Date().getFullYear()+'-'+Math.ceil(new Date().getDate()/7);
+  let r=pick(s+minggu,4),rez=['Rezeki ada kejutan kecil minggu ini.','Rezeki lancar kalau nggak boros di awal minggu.','Ada peluang uang dari teman lama.','Tahan belanja, minggu depan lebih lega.'][r];
+  box.innerHTML=`<div class="card"><div class="emoji">🌙</div><h2 class="center">Ramalan ${nama}</h2><div class="row"><span>💰 Rezeki</span><b>${rez}</b></div><div class="row"><span>💘 Cinta</span><b>${['Ada yang diam-diam perhatian','Jangan gengsi chat duluan','Fokus sama yang pasti-pasti aja'][pick(s+'c',3)]}</b></div><div class="row"><span>🍀 Angka hoki</span><b>${hoki}</b></div><div class="row"><span>📅 Hari baik</span><b>${['Senin','Rabu','Jumat','Minggu'][pick(s+'h',4)]}</b></div>${premium('Ramalan lengkap 30 hari, per minggu, plus tanggal baik buat usaha dan jodoh.')}</div>${shareBtn('Ramalan minggu ini buat '+nama+' sudah keluar di Cek Khodam!')}`;
+  return;
+ }
+ box.innerHTML=`<div class="card"><div class="emoji">${k[0]}</div><h2 class="center">${nama}</h2><p class="center muted">Khodam kamu adalah</p><h1 class="center">${k[1]}</h1><p class="center">✨ ${k[2]}</p>
+ <p>Level kekuatan <b>${lvl}/100</b></p><div class="bar"><i style="width:${lvl}%"></i></div>
+ <div class="row"><span>🧠 Sifat</span><b>${k[3]}</b></div>
+ <div class="row"><span>⚡ Kekuatan</span><b>${k[4]}</b></div>
+ <div class="row"><span>😅 Kelemahan</span><b>${k[5]}</b></div>
+ <div class="row"><span>🍀 Angka hoki</span><b>${hoki}</b></div>
+ ${premium('Pesan khodam buat kamu minggu ini, pantangan lengkap, ramalan 7 hari, dan jimat keberuntunganmu.')}
+ </div>${shareBtn('Khodam '+nama+' adalah '+k[1]+' '+k[0]+' level '+lvl+'/100! Cek khodammu juga yuk')}`;
+}
+function premium(teks){return `<div style="margin-top:16px"><p class="blur">${teks} Ini bagian lengkapnya yang masih terkunci buat kamu.</p><button class="gold" onclick="buka(this)">🔓 Buka Hasil Lengkap • 5 ⭐</button></div>`}
+function buka(btn){alert('Contoh pembayaran Telegram Stars: 5 ⭐\nNanti di Telegram beneran popup bayar resminya yang nongol.');let p=btn.parentElement.querySelector('p');p.classList.remove('blur');btn.textContent='✅ Hasil Lengkap Terbuka';btn.disabled=true}
+function shareBtn(teks){return `<button class="ghost" onclick="bagikan('${teks.replace(/'/g,"")}')">📤 Bagikan Hasil</button><button class="ghost" onclick="document.getElementById('hasil').innerHTML='';window.scrollTo(0,0)">🔁 Cek Lagi</button>`}
+function bagikan(teks){if(navigator.share){navigator.share({text:teks})}else{navigator.clipboard.writeText(teks);let t=document.getElementById('toast');t.style.display='block';setTimeout(()=>t.style.display='none',1600)}}
+try{if(window.Telegram&&Telegram.WebApp){Telegram.WebApp.ready();Telegram.WebApp.expand();let u=Telegram.WebApp.initDataUnsafe.user;if(u&&u.first_name)document.getElementById('nama').value=u.first_name}}catch(e){}
+setInterval(()=>{let e=document.getElementById('count');let n=parseInt(e.textContent.replace('.',''))+Math.floor(Math.random()*3);e.textContent=n.toLocaleString('id-ID')},4000);
+</script></body></html>
